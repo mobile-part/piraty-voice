@@ -16,7 +16,7 @@
 - **Лікар** панікує з будь-якого приводу: «Він зжер кота! А, ні, кіт стоїть поруч. Лисий і дуже злий».
 - **Мечник** б'ється з меблями: «Стіна вдарила першою. Усі бачили».
 
-**[Послухати приклад](piraty_demo.ogg)** · [Усі фрази](frazy.txt) · [Завантажити пакет](piraty.tar.gz)
+**[Послухати приклад](piraty_demo.ogg)** · [Усі фрази](frazy.txt) · [Завантажити пакет](piraty_small.tar.gz)
 
 Хочете без матюків? Є [Франя](https://github.com/mobile-part/franya-voice), саркастична пані з оксамитовим голосом.
 
@@ -26,80 +26,69 @@
 
 Формат такий самий, як в інших пакетів для `dreame.vacuum.*`, тож може запрацювати й на них, але це не перевірено. Для моделей `roborock.*`, `xiaomi.vacuum.*` та `ijai.*` пакет не підходить.
 
-## Дані пакета
+## Встановлення з комп'ютера (Windows)
+
+✅ Перевірено на Xiaomi Robot Vacuum S10+ (прошивка 4.3.9_1406).
+
+Комп'ютер сам завантажить пакет і передасть його пилососу домашньою мережею. Встановлювати нічого не треба, це займає кілька хвилин.
+
+### 1. Дізнайтеся IP і токен пилососа
+
+1. Завантажте [token_extractor.exe](token_extractor.exe) і запустіть. Це програма [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor) Пьотра Маховського, найновіша версія завжди [в автора](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor/releases/latest).
+2. Виберіть `q` (вхід через QR-код) і відскануйте код телефоном, де відкрито Xiaomi Home. Або `p`, щоб увійти з паролем.
+3. Вкажіть сервер свого регіону, для Європи це зазвичай `de`.
+4. Знайдіть у списку пилосос (`dreame.vacuum...`) і скопіюйте його **IP** та **TOKEN**.
+
+**Токен нікому не показуйте:** з ним пилососом можна керувати у вашій мережі.
+
+### 2. Підготуйте пилосос
+
+Перезавантажте його, поставте на базу й дочекайтеся, доки він з'явиться в мережі.
+
+### 3. Встановіть голос
+
+1. «Пуск» → напишіть `PowerShell` → правою кнопкою → **Запуск від імені адміністратора**. Це потрібно, щоб брандмауер пропустив пилосос; після встановлення доступ закриється сам.
+2. Вставте й натисніть Enter:
+
+```powershell
+irm https://raw.githubusercontent.com/mobile-part/piraty-voice/main/golos.ps1 | iex
+```
+
+3. Введіть IP і токен. Якщо зв'язок обірветься, скрипт сам повторить спробу.
+4. Дочекайтеся зеленого **«Готово!»** і запустіть прибирання. Має пролунати: «Підняти вітрила, сраки ліниві!»
+
+## Інші способи
+
+⚠️ Ці способи ми не перевірили. Пилосос качає пакет прямо з GitHub, а під час наших проб на S10+ це йшло повільно й обривалося.
 
 | Поле | Значення |
 |---|---|
-| URL | `https://raw.githubusercontent.com/mobile-part/piraty-voice/main/piraty.tar.gz` |
-| Код мови | `UK` |
-| MD5 | `3552f7537c8cc30c09b827a5a8548cd8` |
-| Розмір | `14188975` |
+| URL | `https://raw.githubusercontent.com/mobile-part/piraty-voice/main/piraty_small.tar.gz` |
+| Код мови | `PR` |
+| MD5 | `1b976621594b0e43ab1a85e30a5983c1` |
+| Розмір | `6281817` |
 
-## Встановлення
-
-Перед початком поставте пилосос на базу й перевірте, що він підключений до Wi-Fi. Вистачить **одного** зі способів.
-
-### Спосіб 1. Home Assistant, інтеграція Dreame Vacuum
-
-1. Встановіть [Dreame Vacuum](https://github.com/Tasshack/dreame-vacuum) через HACS і додайте свій пилосос.
-2. Відкрийте **Інструменти розробника → Дії** й увімкніть **режим YAML**.
-3. Вставте код, замінивши `vacuum.your_robot` на свій пилосос:
+**Home Assistant** з інтеграцією [Dreame Vacuum](https://github.com/Tasshack/dreame-vacuum): Інструменти розробника → Дії → режим YAML:
 
 ```yaml
 action: dreame_vacuum.vacuum_install_voice_pack
 target:
   entity_id: vacuum.your_robot
 data:
-  lang_id: UK
-  url: https://raw.githubusercontent.com/mobile-part/piraty-voice/main/piraty.tar.gz
-  md5: 3552f7537c8cc30c09b827a5a8548cd8
-  size: 14188975
+  lang_id: PR
+  url: https://raw.githubusercontent.com/mobile-part/piraty-voice/main/piraty_small.tar.gz
+  md5: 1b976621594b0e43ab1a85e30a5983c1
+  size: 6281817
 ```
 
-4. Натисніть **Виконати дію**.
-
-### Спосіб 2. Home Assistant, інтеграція Xiaomi Miot
-
-Те саме місце, але інший код:
-
-```yaml
-action: xiaomi_miot.set_miot_property
-data:
-  entity_id: vacuum.your_robot
-  siid: 7
-  piid: 4
-  value: '{"id":"UK","url":"https://raw.githubusercontent.com/mobile-part/piraty-voice/main/piraty.tar.gz","md5":"3552f7537c8cc30c09b827a5a8548cd8","size":14188975}'
-```
-
-### Спосіб 3. Комп'ютер без Home Assistant
-
-Потрібні [Python](https://www.python.org/downloads/), IP пилососа та його токен. Токен можна отримати програмою [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor).
-
-1. Завантажте [install.py](install.py).
-2. У терміналі, у теці з файлом, виконайте:
-
-```
-pip install python-miio
-python install.py
-```
-
-3. Введіть IP і токен. Скрипт надішле команду й покаже, що відповів пилосос.
-
-**Токен нікому не показуйте:** з ним пилососом можна керувати у вашій мережі.
-
-### Спосіб 4. Valetudo
-
-Відкрийте веб-інтерфейс пилососа: **Robot Settings → Misc Settings → Voice packs**. Введіть URL, код мови, MD5 (поле Hash) і розмір із таблиці вище та натисніть **Set Voice Pack**.
-
-## Перевірка
-
-Зачекайте кілька хвилин і запустіть прибирання. Має пролунати: «Підняти вітрила, сраки ліниві!»
+**Valetudo:** Robot Settings → Misc Settings → Voice packs, дані з таблиці.
 
 ## Якщо не працює
 
-- **Говорить старим голосом.** Зачекайте ще кілька хвилин, поставте пилосос на базу й повторіть встановлення.
-- **Мовчить.** Перевірте гучність у застосунку Xiaomi Home.
-- **Не завантажує.** MD5 і розмір мають точно збігатися з таблицею.
+- **«Не встановилося».** Перезавантажте пилосос і повторіть.
+- **«Пилосос не відповів».** Перевірте IP і токен. IP міг змінитися після перезавантаження.
+- **«Пилосос не дістався комп'ютера».** Комп'ютер і пилосос мають бути в одній домашній мережі, не в гостьовій. VPN вимкніть.
+- **Мовчить.** Перевірте гучність у Xiaomi Home.
 
 ## Як повернути стандартний голос
 
